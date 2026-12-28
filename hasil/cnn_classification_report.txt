@@ -1,0 +1,10 @@
+              precision    recall  f1-score   support
+
+      forest     0.9748    0.9810    0.9779       474
+     glacier     0.8600    0.7899    0.8234       552
+    mountain     0.7650    0.8495    0.8051       525
+         sea     0.8846    0.8569    0.8705       510
+
+    accuracy                         0.8656      2061
+   macro avg     0.8711    0.8693    0.8692      2061
+weighted avg     0.8683    0.8656    0.8659      2061
