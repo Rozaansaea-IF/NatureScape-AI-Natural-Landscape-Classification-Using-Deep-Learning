@@ -49,11 +49,22 @@ st.html("""
 
 with st.sidebar:
     st.header("Akurasi data testing")
+
     for nama, file in METRIC_FILES.items():
         path = BASE_DIR / "hasil" / file
+
         if path.exists():
-            st.metric(nama, f"{json.loads(path.read_text())['accuracy']:.2%}")
-    st.caption("Model hanya mengenal 4 kelas. Foto lain tetap akan dimasukkan ke salah satunya.")
+            with st.container(border=True):
+                st.write(nama)
+                st.metric(
+                    label="Akurasi",
+                    value=f"{json.loads(path.read_text())['accuracy']:.2%}"
+                )
+
+    st.caption(
+        "Model hanya mengenal 4 kelas. Foto lain "
+        "tetap akan dimasukkan ke salah satunya."
+    )
 
 unggahan = st.file_uploader("Unggah foto pemandangan (JPG atau PNG)", type=["jpg", "jpeg", "png"])
 if unggahan is None:
