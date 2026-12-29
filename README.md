@@ -20,8 +20,8 @@
 
 **NatureScape AI** adalah aplikasi web untuk mengenali foto pemandangan alam menjadi empat kelas: **forest, glacier, mountain, dan sea**. Proyek ini membandingkan CNN buatan sendiri dengan MobileNetV2 (transfer learning).
 
-- **Nama:** _isi nama Anda_
-- **NIM:** _isi NIM Anda_
+- **Nama:** Rozaan asyraf sae
+- **NIM:** 202510370110233
 - **Mata Kuliah:** Pembelajaran Mesin (UAP)
 - **Institusi:** Universitas Muhammadiyah Malang
 - **Tema:** Nature (Alam)
