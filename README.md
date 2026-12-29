@@ -123,9 +123,9 @@ venv\Scripts\activate
 
 ## Deployment
 
-Aplikasi dapat di-deploy ke [Streamlit Community Cloud](https://share.streamlit.io): pilih repositori ini, isi `app.py` sebagai file utama, dan pilih Python 3.13.
+Aplikasi di-deploy ke [Streamlit Community Cloud](https://share.streamlit.io)
 
-**Demo langsung:** _belum di-deploy_
+**Demo langsung:** (https://naturescape-ai-natural-landscape-classification-using-deep-lea.streamlit.app/)
 
 ## Keterbatasan
 
