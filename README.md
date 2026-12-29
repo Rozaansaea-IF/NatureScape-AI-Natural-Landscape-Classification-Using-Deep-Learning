@@ -119,7 +119,7 @@ venv\Scripts\activate
 
 ## Screenshot
 
-![Tampilan aplikasi](screenshots/aplikasi.png)
+![Tampilan aplikasi](screenshots/aplikasi.jpg)
 
 ## Deployment
 
