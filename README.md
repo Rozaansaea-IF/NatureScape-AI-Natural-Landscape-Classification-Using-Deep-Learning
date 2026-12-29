@@ -1,98 +1,133 @@
-# NatureScape AI: Natural Landscape Classification Using Deep Learning
+# 🏔️ NatureScape AI
+### Klasifikasi Pemandangan Alam Menggunakan Deep Learning
 
-Aplikasi web untuk mengklasifikasikan foto pemandangan alam ke dalam empat kategori: **forest, glacier, mountain, dan sea**. Proyek Ujian Akhir Praktikum (UAP) Pembelajaran Mesin, Universitas Muhammadiyah Malang.
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.22-orange?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Kaggle](https://img.shields.io/badge/Kaggle-Intel%20Image-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/puneet6060/intel-image-classification)
 
-## Latar Belakang dan Tujuan
 
-Foto pemandangan alam sangat banyak, dan mengelompokkannya secara manual memakan waktu. Proyek ini bertujuan:
+<div align="center">
+  <img src="https://img.shields.io/badge/Akurasi%20Terbaik-91.95%25-brightgreen" alt="Akurasi terbaik">
+  <img src="https://img.shields.io/badge/Model-2-blue" alt="2 model">
+  <img src="https://img.shields.io/badge/Kelas-4-purple" alt="4 kelas">
+  <img src="https://img.shields.io/badge/Dataset-11.504%20Gambar-8B5CF6" alt="11.504 gambar">
+</div>
 
-1. Membangun model deep learning untuk mengenali jenis pemandangan alam.
-2. Membandingkan CNN buatan sendiri dengan MobileNetV2 (transfer learning).
-3. Menyediakan aplikasi web Streamlit yang memakai kedua model.
+---
 
-## Dataset
+## 🎯 Tentang Proyek
 
-[Intel Image Classification](https://www.kaggle.com/datasets/puneet6060/intel-image-classification) (Kaggle, puneet6060). Dari enam kelas, dipakai empat kelas bertema alam. Dataset tidak disertakan di repositori ini.
+**NatureScape AI** adalah aplikasi web untuk mengenali foto pemandangan alam menjadi empat kelas: **forest, glacier, mountain, dan sea**. Proyek ini membandingkan CNN buatan sendiri dengan MobileNetV2 (transfer learning).
+
+- **Nama:** _isi nama Anda_
+- **NIM:** _isi NIM Anda_
+- **Mata Kuliah:** Pembelajaran Mesin (UAP)
+- **Institusi:** Universitas Muhammadiyah Malang
+- **Tema:** Nature (Alam)
+- **Jenis Data:** Gambar
+
+## 📊 Dataset
+
+Sumber: [Intel Image Classification](https://www.kaggle.com/datasets/puneet6060/intel-image-classification) (Kaggle). Empat dari enam kelas digunakan.
 
 | Kelas | Training | Validation | Testing | Total |
-|---|---|---|---|---|
+|---|---:|---:|---:|---:|
 | Forest | 1.815 | 454 | 474 | 2.743 |
 | Glacier | 1.918 | 480 | 552 | 2.950 |
 | Mountain | 2.003 | 501 | 525 | 3.029 |
 | Sea | 1.818 | 454 | 510 | 2.782 |
 | **Total** | **7.554** | **1.889** | **2.061** | **11.504** |
 
-## Preprocessing
+## ⚙️ Preprocessing
 
-- **Pembersihan data:** 16 file kembar berlabel beda dan 3 file kembar lain dibuang (dicek dengan hash MD5) untuk mengurangi data leakage.
-- **Pembagian data:** folder `seg_test` menjadi data testing. Folder `seg_train` dibagi 80% training dan 20% validation secara stratified (seed 42). Kedua model memakai pembagian yang sama.
-- **Resize:** semua gambar menjadi 160x160 piksel (RGB).
-- **Normalisasi (di dalam model):** CNN memakai rentang 0 sampai 1, MobileNetV2 memakai rentang -1 sampai 1.
-- **Augmentation (training saja):** flip horizontal, rotasi, zoom, dan kontras.
+```text
+Buang gambar kembar → Bagi data → Resize 160×160 → Augmentation (training) → Normalisasi
+```
 
-## Model
+| Model | Normalisasi |
+|---|---|
+| CNN | 0 sampai 1 |
+| MobileNetV2 | -1 sampai 1 |
 
-### CNN
-Dibuat dari awal dengan empat blok `Conv2D` + `MaxPooling2D` (32, 64, 128, 128 filter), lalu `Flatten`, `Dense(128)`, `Dropout(0.5)`, dan `Dense(4, softmax)`. Jumlah parameter sekitar 1,88 juta. Optimizer Adam (0,001) dengan EarlyStopping. Epoch terbaik: 11.
+## 🏗️ Arsitektur Model
 
-### MobileNetV2 (Transfer Learning)
-Memakai bobot pretrained ImageNet tanpa layer klasifikasi asli, ditambah `GlobalAveragePooling2D`, `Dropout(0.3)`, dan `Dense(4, softmax)`. Training dilakukan dua tahap:
+### 1️⃣ CNN: belajar dari nol
 
-1. Melatih layer klasifikasi saja (learning rate 0,001).
-2. Fine-tuning 30 layer terakhir (learning rate 0,00001).
+```text
+📷 Foto (160×160, berwarna)
+        ↓
+🔢 Normalisasi        → nilai piksel diubah menjadi 0 sampai 1
+        ↓
+🔍 Conv + Pooling ×4  → mencari ciri, lalu meringkasnya
+        ↓
+📋 Flatten            → semua ciri dijajarkan menjadi satu baris
+        ↓
+🧠 Dense + Dropout    → menimbang ciri, tanpa sekadar menghafal
+        ↓
+🎯 Softmax            → peluang forest, glacier, mountain, sea
+```
 
-Epoch terbaik: 21.
+Pada empat blok tersebut, gambar makin kecil tetapi informasinya makin kaya:
 
-## Hasil dan Analisis
-
-Diuji pada 2.061 gambar testing. Precision, recall, dan F1-score adalah rata-rata macro.
-
-| Metrik | CNN | MobileNetV2 |
+| Blok | Ukuran setelah blok | Gambaran sederhana |
 |---|---|---|
+| 1 | 80×80, 32 filter | Mengenali garis dan warna |
+| 2 | 40×40, 64 filter | Mengenali tekstur |
+| 3 | 20×20, 128 filter | Mengenali bentuk |
+| 4 | 10×10, 128 filter | Mengenali pola yang lebih utuh |
+
+### 2️⃣ MobileNetV2: memakai pengalaman yang sudah ada
+
+```text
+📷 Foto (160×160, berwarna)
+        ↓
+🔢 Normalisasi        → nilai piksel diubah menjadi -1 sampai 1
+        ↓
+📚 MobileNetV2        → sudah pandai mengenali ciri (dari ImageNet)
+        ↓
+📉 Global Pooling     → ciri diringkas menjadi 1.280 angka
+        ↓
+🎯 Dropout + Softmax  → peluang forest, glacier, mountain, sea
+```
+
+Dilatih dalam dua langkah:
+1. **Latih bagian akhir saja**, agar model mengenal 4 kelas baru.
+2. **Fine-tuning:** 30 layer terakhir disesuaikan pelan-pelan dengan foto pemandangan.
+
+### 🆚 Perbedaan Singkat
+
+| | CNN | MobileNetV2 |
+|---|---|---|
+| Ibaratnya | Murid yang belajar dari awal | Orang berpengalaman yang diajari hal baru |
+| Bobot awal | Acak | ImageNet |
+| Jumlah parameter | ±1,88 juta | ±2,26 juta |
+| Akurasi testing | 86,56% | **91,95%** |
+
+## 📈 Perbandingan Performa
+
+| Metrik (testing) | CNN | MobileNetV2 |
+|---|---:|---:|
 | Accuracy | 86,56% | **91,95%** |
-| Precision | 87,11% | **92,09%** |
-| Recall | 86,93% | **92,25%** |
-| F1-score | 86,92% | **92,15%** |
+| Precision (macro) | 87,11% | **92,09%** |
+| Recall (macro) | 86,93% | **92,25%** |
+| F1-score (macro) | 86,92% | **92,15%** |
 | Jumlah salah | 277 | **166** |
 
-| F1-score per kelas | CNN | MobileNetV2 |
-|---|---|---|
-| Forest | 97,79% | **98,95%** |
-| Glacier | 82,34% | **86,63%** |
-| Mountain | 80,51% | **87,62%** |
-| Sea | 87,05% | **95,39%** |
-
-![Perbandingan metrik](hasil/perbandingan_grafik.png)
-
+![Perbandingan model](hasil/perbandingan_grafik.png)
 ![Confusion matrix](hasil/perbandingan_confusion_matrix.png)
 
-### Grafik Training
+**Analisis:** MobileNetV2 lebih baik. Forest paling mudah dikenali, sedangkan glacier dan mountain paling sering tertukar.
 
-![Grafik CNN](hasil/cnn_grafik.png)
+## ✨ Fitur Aplikasi
 
-![Grafik MobileNetV2](hasil/mobilenet_grafik.png)
+- Upload dan preview gambar
+- Prediksi dari kedua model beserta confidence tiap kelas
+- Grafik probabilitas dan perbandingan hasil
 
-**Kesimpulan:** MobileNetV2 lebih baik pada semua metrik keseluruhan. Forest paling mudah dikenali. Kesalahan terbanyak terjadi antara glacier dan mountain, kemungkinan karena keduanya sama-sama bisa menampilkan salju, batu, dan lereng.
+![Tampilan aplikasi](screenshots/aplikasi.png)
 
-## Struktur Folder
-
-```
-NatureScape-AI/
-├── .streamlit/config.toml     # tema aplikasi
-├── models/
-│   ├── cnn_model.keras
-│   └── mobilenet_model.keras
-├── hasil/                     # metrik dan grafik evaluasi
-├── screenshots/aplikasi.png
-├── app.py                     # aplikasi Streamlit
-├── class_names.json           # urutan label
-├── requirements.txt
-└── README.md
-```
-
-## Instalasi dan Menjalankan Aplikasi
-
-Gunakan Python 3.13.
+## 🚀 Instalasi dan Menjalankan
 
 ```bash
 git clone <URL-REPOSITORI-ANDA>
@@ -101,32 +136,29 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Aplikasi terbuka di `http://localhost:8501`.
+## 🌐 Live Demo
 
-Opsional, memakai virtual environment di Windows (jalankan sebelum instalasi):
+_Isi link Streamlit setelah deploy._
 
-```bash
-python -m venv venv
-venv\Scripts\activate
+## 📁 Struktur Proyek
+
+```text
+NatureScape-AI/
+├── .streamlit/config.toml
+├── models/            # cnn_model.keras, mobilenet_model.keras
+├── hasil/             # grafik dan metrik
+├── screenshots/
+├── app.py
+├── class_names.json
+├── requirements.txt
+└── README.md
 ```
 
-## Fitur Aplikasi
+## 🛠️ Teknologi
 
-- Upload dan preview gambar (JPG/PNG).
-- Prediksi oleh CNN dan MobileNetV2.
-- Confidence tiap kelas dan grafik probabilitas.
-- Perbandingan hasil kedua model.
+Python · TensorFlow/Keras · NumPy · Pandas · Scikit-learn · Matplotlib · Pillow · Streamlit · Google Colab · VS Code
 
-## Screenshot
+## 🔮 Pengembangan Selanjutnya
 
-![Tampilan aplikasi](screenshots/aplikasi.jpg)
-
-## Deployment
-
-Aplikasi di-deploy ke [Streamlit Community Cloud](https://share.streamlit.io)
-
-**Demo langsung:** (https://naturescape-ai-natural-landscape-classification-using-deep-lea.streamlit.app/)
-
-## Keterbatasan
-
-Model hanya mengenal empat kelas. Foto di luar kategori tersebut tetap akan dimasukkan ke salah satu kelas.
+- Menambah kelas pemandangan lain
+- Mendeteksi foto yang bukan pemandangan alam
